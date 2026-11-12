@@ -1,0 +1,66 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.14'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+// 프로젝트 정보
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+// 사용할 JDK 버전
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+// 의존성(라이브러리) 목록. implementation 은 컴파일과 실행에 모두 필요, runtimeOnly 는 실행할 때만 필요
+dependencies {
+	// Thymeleaf : 서버에서 HTML 템플릿에 값을 채워 보여 주는 템플릿 엔진
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+	// Spring Web : Spring MVC, 내장 Tomcat
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+
+	// Validation : @NotBlank, @Email 같은 검증 어노테이션
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// Lombok : 테스트 코드에서도 쓰려면 test 용도 설정도 필요함
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+
+	// MySQL JDBC 드라이버. 실행할 때만 필요
+	runtimeOnly 'com.mysql:mysql-connector-j'
+
+	// JDBC API : DataSource, 커넥션 풀 HikariCP 가 포함됨
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+
+	// Spring Data JPA : JPA(Hibernate)와 Repository 인터페이스 지원
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+	// 테스트 : Spring Boot Test, JUnit
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// Spring Security
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+
+	// Thymeleaf security tags
+	// Thymeleaf 에서 sec:authorize 같은 보안 속성을 쓰게 해 줌
+	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+
+	// OAuth2 Client : 카카오, 네이버, 구글 같은 외부 계정으로 로그인
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
