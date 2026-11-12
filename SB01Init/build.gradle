@@ -1,0 +1,44 @@
+plugins {
+	id 'java'
+	id 'war'   // 외부 Tomcat 에 배포할 수 있는 war 로 패키징하고, JSP 를 쓰려면 war 방식이 필요함
+	id 'org.springframework.boot' version '3.5.14'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+// 프로젝트 정보
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+// 사용할 JDK 버전
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+// 의존성(라이브러리) 목록. implementation 은 컴파일과 실행에 모두 필요, compileOnly 는 컴파일에만 필요
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+//    providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+	// JSP 를 내장 Tomcat 에서 실행하게 해 주는 Jasper
+	implementation 'org.apache.tomcat.embed:tomcat-embed-jasper:11.0.10'
+
+	// JSTL : JSP 에서 c:if, c:forEach 같은 태그를 쓰게 해 줌
+	implementation 'jakarta.servlet:jakarta.servlet-api' //스프링부트 3.0 이상
+	implementation 'jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api' //스프링부트 3.0 이상
+	implementation 'org.glassfish.web:jakarta.servlet.jsp.jstl' //스프링부트 3.0 이상
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
