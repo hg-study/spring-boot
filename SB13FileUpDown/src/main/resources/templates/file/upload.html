@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- 화면 : 단일, 다중, DTO 파일 업로드 폼 -->
+<html lang="en" xmlns:th="https://www.thymeleaf.org/">
+<head>
+    <meta charset="UTF-8">
+    <title>FILE UPLOAD PAGE-1</title>
+    <link rel="stylesheet" href="/resources/css/common.css">
+</head>
+<body>
+    <h1>FILE UPLOAD-1</h1>
+    <!-- 파일 업로드 폼은 method="post"와 enctype="multipart/form-data" 가 반드시 필요함 -->
+    <h2>단일 파일 업로드</h2>
+    <form action="/file/upload" method="post" enctype="multipart/form-data">
+        FILE : <input type="file" name="file" /> <br>
+        <button>업로드[단일파일]</button>
+    </form>
+
+    <hr>
+    <!-- multiple 속성이 있으면 파일을 여러 개 선택할 수 있음 -->
+    <h2>다중 파일 업로드</h2>
+    <form action="/file/uploads" method="post" enctype="multipart/form-data">
+        FILE : <input type="file" name="files" multiple /> <br>
+        <button>업로드[다중파일]</button>
+    </form>
+
+    <hr>
+    <!-- 파일과 일반 입력 값(id, category)을 함께 보냄 -->
+    <h2>DTO 파일 업로드</h2>
+    <form action="/file/upload_dto" method="post" enctype="multipart/form-data">
+        ID       : <input type="text" name="id"><br>
+        CATEGORY : <input type="text" name="category"><br>
+        FILE     : <input type="file" name="files" multiple /> <br>
+        <button>업로드[DTO]</button>
+    </form>
+
+</body>
+</html>
