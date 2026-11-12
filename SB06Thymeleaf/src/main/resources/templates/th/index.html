@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+    타임리프 예제 화면
+    ThymeleafTestController 가 넘긴 값을 th: 속성으로 출력
+-->
+<html lang="en" xmlns:th="https://www.thymeleaf.org/">
+<head>
+    <meta charset="UTF-8">
+    <title>Thymeleaf</title>
+</head>
+<body>
+
+    <!--  th:insert : 다른 파일의 조각(fragment)을 가져와 넣음. 파일경로::조각이름  -->
+    <th:block th:insert="~{th/fragments/header::headerFragment}"  />
+
+        <h1>HELLO WORLD THYMELEAF!</h1>
+        <!-- th:text : 태그의 내용을 ${} 로 꺼낸 값으로 바꿈. 값이 없으면 태그 안의 기본 문구가 보임 -->
+        <h2>TH : 속성값 가져오기 </h2>
+        이름 : <span th:text="${name}"> </span> <br/>
+        <!-- DTO 는 ${dto.필드} 로 꺼냄(getter 호출) -->
+        DTO : <span th:text="${dto}"> </span> <br/>
+        DTO.NAME : <span th:text="${dto.name}"> </span> <br/>
+        DTO.AGE : <span th:text="${dto.age}"> </span> <br/>
+        DTO.ADDR : <span th:text="${dto.addr}"> </span> <br/>
+        <hr/>
+
+        <!-- th:each : 컬렉션의 요소를 하나씩 꺼내 반복함. th:block 은 화면에 태그를 남기지 않는 묶음 -->
+        <h2>TH : 반복문</h2>
+        <th:block th:each="dto:${list}">
+            <div th:text="${dto}"></div>
+        </th:block>
+        <hr/>
+        <!-- th:if 는 조건이 참일 때, th:unless 는 거짓일 때 출력함 -->
+        <h2>TH : 분기문</h2>
+        <th:block th:if="${isAuth}">
+            <div>인증 완료!</div>
+        </th:block>
+        <th:block th:unless="${isAuth}">
+            <div>인증 실패!</div>
+        </th:block>
+        <!-- th:href="@{...}" : 링크 표현식. 컨텍스트 경로를 자동으로 붙이고 (이름=값) 으로 쿼리 스트링을 만듦 -->
+        <h2>TH : A TAG</h2>
+        <a href="/param/p01?name=홍길동">/param/p01 이동</a> <br/>
+        <a th:href="@{/param/p01(name=${name}) }">th:/param/p01 이동</a> <br/>
+        <a th:href="@{/param/p06(name=${dto.name},age=${dto.age},addr=${dto.addr})}">th:/param/06</a> <br/>
+
+    <!--  푸터 조각 두 개 가져오기  -->
+    <th:block th:insert="~{th/fragments/footer::footerFragment}" />
+    <th:block th:insert="~{th/fragments/footer::footerFragment-2}" />
+
+    <!-- th:inline="javascript" : 스크립트 안에서 [[ ${} ]] 로 서버 값을 JavaScript 값으로 바꿔 넣음 -->
+    <script th:inline="javascript">
+        // name 확인
+        console.log( [[ ${name} ]] );
+
+        // dto 확인
+        console.log( [[ ${dto} ]] );
+
+        // list 확인
+        console.log( [[ ${list} ]] );
+    </script>
+</body>
+</html>

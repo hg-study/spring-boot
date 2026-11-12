@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!--
+    헤더 조각
+    th:fragment 로 이름을 붙인 부분을 다른 화면에서 가져다 씀
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Header</title>
+</head>
+<body>
+
+    <!--  th:fragment="headerFragment" : 다른 화면에서 이 이름으로 이 태그만 가져감  -->
+    <header th:fragment="headerFragment">
+        <div style="height:100px;background-color:gray;color:white;">
+            <h1>헤더 영역</h1>
+        </div>
+    </header>
+
+</body>
+</html>

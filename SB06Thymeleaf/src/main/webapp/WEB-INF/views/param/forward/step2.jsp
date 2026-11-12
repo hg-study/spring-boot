@@ -1,0 +1,17 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%-- 화면 : /param/forward/step2.jsp PAGE --%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<html>
+<head>
+    <title>Home</title>
+</head>
+<body>
+<h1>
+    /param/forward/step2.jsp PAGE
+</h1>
+
+<P>  ${init} </P>
+<P>  ${step1} </P>
+<P>  ${step2} </P>
+</body>
+</html>
