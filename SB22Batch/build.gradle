@@ -1,0 +1,68 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.14'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+// 프로젝트 정보
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+// 사용할 JDK 버전
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+// 의존성(라이브러리) 목록. implementation 은 컴파일과 실행에 모두 필요, compileOnly 는 컴파일에만 필요
+dependencies {
+	// THYMELEAF
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+	// SPRING STARTER MODULE
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+
+	// LOMBOK
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+
+	// MYSQL CONNECTOR JAVA
+	runtimeOnly 'com.mysql:mysql-connector-j'
+
+	// JDBC API
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+
+	// BASICDATASOURCE
+//	implementation 'org.apache.commons:commons-dbcp2:2.14.0'
+
+	//
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+
+	// DEVTOOLS
+//	implementation 'org.springframework.boot:spring-boot-devtools'
+
+	// VALIDATION
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+	// SPRINGBOOT TEST
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+	// JUNIT
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	//
+	// Spring Batch : 대량 데이터를 일정 단위로 처리하는 배치 프레임워크
+	implementation 'org.springframework.boot:spring-boot-starter-batch'
+
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
