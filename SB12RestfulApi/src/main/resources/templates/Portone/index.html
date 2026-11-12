@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- 화면 : 포트원 결제와 본인인증 -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+    <script src="https://cdn.iamport.kr/v1/iamport.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.18.0/dist/axios.min.js"></script>
+
+    <button onclick="reqPayment()">결제하기</button>
+    |
+    <button onclick="reqCertification()">인증하기</button>
+    |
+    <button onclick="reqPaymentsInfo()">결제내역 전체 조회</button>
+
+    <button onclick="reqPaymentsInfo()">결제취소</button>
+
+    <script>
+        IMP.init("[[${impCode}]]");  // 고객사 식별코드
+
+        // 결제
+        function reqPayment(){
+            IMP.request_pay({
+                channelKey: "[[${payKey}]]",
+                pay_method: "card",
+                merchant_uid: "test_merchand"+new Date().getTime(),
+                name: "테스트 결제",
+                amount: 2,
+                buyer_tel: "010-0000-0000",
+            }, function (resp){console.log(resp);} );
+        }
+
+        // 인증
+        async function reqCertification(){
+            await IMP.certification({
+                channelKey: "[[${cerKey}]]",
+                merchant_uid: "test_cert"+new Date().toString(),
+            }, await function(resp){
+                console.log(resp);
+                const imp_uid = resp.imp_uid;
+                axios.get(`/Portone/certifications/${imp_uid}`)
+                    .then(resp2 => {console.log(resp2);})
+                    .catch(err => {console.log(err);})
+            } );
+        }
+
+        //
+        function reqPaymentsInfo(){
+            axios.get("/Portone/payments")
+                .then(resp => {console.log(resp);})
+                .catch(err => {console.log(err);});
+        }
+
+
+    </script>
+</body>
+</html>
