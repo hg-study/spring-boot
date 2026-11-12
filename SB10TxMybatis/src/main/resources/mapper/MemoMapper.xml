@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    메모 매퍼 XML
+    namespace 는 매퍼 인터페이스의 전체 이름, 각 태그의 id 는 인터페이스의 메서드 이름과 같아야 함
+-->
+<mapper namespace="com.example.demo.Domain.Common.Mapper.MemoMapper">
+
+    <insert id="insertXML">
+        insert into tbl_memo values(#{id},#{title},#{writer},#{text},#{createAt})
+    </insert>
+
+    <update id="updateXML">
+        update tbl_memo set text=#{text},writer=#{writer} where id=#{id}
+    </update>
+
+    <delete id="deleteXML">
+        delete from tbl_memo where id=#{id}
+    </delete>
+
+    <!-- resultType : 조회 결과 한 행을 담을 타입. DTO 전체 이름이나 java.util.Map -->
+    <select id="selectOneXML" resultType="com.example.demo.Domain.Common.Dtos.MemoDTO" parameterType="long">
+        select * from tbl_memo where id=#{id}
+    </select>
+
+    <select id="selectAllXML" resultType="com.example.demo.Domain.Common.Dtos.MemoDTO">
+        select * from tbl_memo order by id desc
+    </select>
+
+    <!-- Map 으로 받으면 컬럼 이름이 키가 됨 -->
+    <select id="selectAllMapXML" resultType="java.util.Map">
+        select * from tbl_memo
+    </select>
+
+    <!-- ===== 동적 SQL ===== -->
+
+    <!-- if : test 조건이 참일 때만 안의 SQL 을 붙임 -->
+    <select id="selectAllIfXML" resultType="java.util.Map" parameterType="java.util.Map">
+        select * from tbl_memo
+        <if test="type!=null and type.equals('text')">
+            where text like concat('%',#{keyword},'%')
+        </if>
+    </select>
+
+    <!-- where : 안에 붙은 조건이 있을 때만 where 를 붙이고, 앞의 and/or 를 자동으로 제거함
+         choose, when, otherwise : switch 처럼 여러 경우 중 하나만 선택함 -->
+    <select id="selectAllChooseXML" resultType="java.util.Map" parameterType="java.util.Map">
+        select * from tbl_memo
+        <where>
+            <if test="field != null">
+                <choose>
+                    <when test="type == 'id'">
+                        id like concat('%',#{keyword},'%')
+                    </when>
+                    <when test="type == 'text'">
+                        text like concat('%',#{keyword},'%')
+                    </when>
+                    <when test="type == 'writer'">
+                        writer like concat('%',#{keyword},'%')
+                    </when>
+                    <otherwise>
+                        createAt like concat('%',#{keyword},'%')
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+    </select>
+
+    <!-- 여러 조건을 and 로 연결 : type 목록에 포함된 항목만 조건에 넣음 -->
+    <select id="selectAllIfAndXML" resultType="java.util.Map" parameterType="java.util.Map">
+        select * from tbl_memo
+        <where>
+            <if test="field != null">
+                <if test="type.contains('id')">
+                    id like concat('%',#{keyword},'%')
+                </if>
+                <if test="type.contains('text')">
+                    <if test="type.contains('id')">AND</if>
+                    text like concat('%',#{keyword},'%')
+                </if>
+                <if test="type.contains('writer')">
+                    <if test="(type.contains('id')) or (type.contains('text'))">AND</if>
+                    writer like concat('%',#{keyword},'%')
+                </if>
+            </if>
+        </where>
+    </select>
+
+    <!-- foreach : 컬렉션을 순회하며 SQL 을 반복해서 만듦. separator 로 항목 사이를 연결함 -->
+    <select id="selectForEachAnd" parameterType="java.util.Map" resultType="java.util.Map">
+        SELECT * FROM tbl_memo
+        <where>
+            <if test="fields != null and keyword != null">
+                <foreach collection="fields" item="f" separator="AND">
+                    <choose>
+                        <when test="f == 'id'">
+                            id LIKE CONCAT('%', #{keyword}, '%')
+                        </when>
+                        <when test="f == 'text'">
+                            text LIKE CONCAT('%', #{keyword}, '%')
+                        </when>
+                        <when test="f == 'writer'">
+                            writer LIKE CONCAT('%', #{keyword}, '%')
+                        </when>
+                    </choose>
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+</mapper>

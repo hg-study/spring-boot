@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- 화면 : 메모 목록과 페이징 -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+    <h1>PAGE : /memo/list </h1>
+
+    <a href="/memo/add">메모추가</a>
+    <hr/>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>TITLE</th>
+                <th>TEXT</th>
+                <th>WRITER</th>
+                <th>CREATEAT</th>
+                <th>관리</th>
+            </tr>
+        </thead>
+        <tbody>
+        <th:block th:each="dto:${list}">
+            <tr>
+                <td th:text="${dto.id}"></td>
+                <td th:text="${dto.title}"></td>
+                <td th:text="${dto.text}"></td>
+                <td th:text="${dto.writer}"></td>
+                <td th:text="${dto.createAt}"></td>
+                <td>
+                    <a th:href="@{/memo/update(id=${dto.id})}">수정</a>
+                    <a th:href="@{/memo/delete(id=${dto.id})}">삭제</a>
+                </td>
+            </tr>
+        </th:block>
+        </tbody>
+        <tfoot>
+            <!-- 이전 블럭 버튼 : 이전 블럭의 첫 페이지로 이동 -->
+            <th:block th:if="${pageBlock.prev}">
+                <a th:href="@{/memo/list(pageNo= ${pageBlock.nowBlock - 1} * ${pageBlock.pagePerBlock} - ${pageBlock.pagePerBlock}  )}">이전</a>
+            </th:block>
+            |
+            <!-- 현재 블럭의 페이지 번호. startPage 부터 endPage 까지 반복, 화면에는 1부터 보이도록 +1 -->
+            <th:block th:each="i : ${#numbers.sequence(pageBlock.startPage, pageBlock.endPage )}">
+                <a  th:href="@{/memo/list(pageNo=${i})}" th:text="${i+1}"> </a>&nbsp;&nbsp;
+            </th:block>
+            |
+            <!-- 다음 블럭 버튼 -->
+            <th:block th:if="${pageBlock.next}">
+                <a th:href="@{/memo/list(pageNo=${pageBlock.startPage + pageBlock.pagePerBlock} )}">다음</a>
+            </th:block>
+        </tfoot>
+    </table>
+    <hr/>
+    <div th:text="${message}"></div>
+</body>
+</html>
