@@ -61,7 +61,7 @@
 ### SB01Init
 > 프로젝트 생성과 구조
 
-#### Init
+#### 프로젝트 생성과 구조
 - [Init 이론](./Theory/01Init.md)
     - [시작 클래스](./SB01Init/src/main/java/com/example/demo/DemoApplication.java)
     - [war 초기화](./SB01Init/src/main/java/com/example/demo/ServletInitializer.java)
@@ -75,7 +75,7 @@
 ### SB02LombokDi
 > Lombok과 의존성 주입
 
-#### Lombok DI
+#### Lombok과 의존성 주입
 - [Lombok DI 이론](./Theory/02LombokDi.md)
     - [DTO](./SB02LombokDi/src/main/java/com/example/demo/Dtos/PersonDTO.java)
     - [DTO 테스트](./SB02LombokDi/src/test/java/com/example/demo/Dtos/PersonDTOTest.java)
@@ -86,7 +86,7 @@
 ### SB03Param
 > 요청 파라미터 받기
 
-#### Param
+#### 요청 파라미터 받기
 - [Param 이론](./Theory/03Param.md)
     - [파라미터 컨트롤러](./SB03Param/src/main/java/com/example/demo/Controller/ParamController.java)
     - [사람 DTO](./SB03Param/src/main/java/com/example/demo/Dtos/PersonDTO.java)
@@ -104,7 +104,7 @@
 ### SB04DataValidation
 > 데이터 유효성 검증
 
-#### Data Validation
+#### 데이터 검증과 오류 메시지
 - [Data Validation 이론](./Theory/04DataValidation.md)
     - [build.gradle](./SB04DataValidation/build.gradle)
     - [메모 DTO](./SB04DataValidation/src/main/java/com/example/demo/Dtos/MemoDTO.java)
@@ -119,7 +119,7 @@
 ### SB05Exception
 > 예외 처리
 
-#### Exception
+#### 예외 처리
 - [Exception 이론](./Theory/05Exception.md)
     - [연습문제 컨트롤러](./SB05Exception/src/main/java/com/example/demo/Controller/ExController.java)
     - [예외 테스트 컨트롤러](./SB05Exception/src/main/java/com/example/demo/Controller/ExceptionTestController.java)
@@ -133,7 +133,7 @@
 ### SB06Thymeleaf
 > Thymeleaf 템플릿
 
-#### Thymeleaf
+#### Thymeleaf로 화면 만들기
 - [Thymeleaf 이론](./Theory/06Thymeleaf.md)
     - [build.gradle](./SB06Thymeleaf/build.gradle)
     - [application.properties](./SB06Thymeleaf/src/main/resources/application.properties)
@@ -145,7 +145,7 @@
 ### SB07Datasource
 > DataSource와 JDBC
 
-#### Datasource
+#### DataSource와 커넥션 풀
 - [Datasource 이론](./Theory/07Datasource.md)
     - [build.gradle](./SB07Datasource/build.gradle)
     - [DataSource 설정](./SB07Datasource/src/main/java/com/example/demo/Config/DataSourceConfig.java)
@@ -175,7 +175,7 @@
 ### SB08Mybatis
 > MyBatis SQL 매퍼
 
-#### Mybatis
+#### MyBatis로 SQL 다루기
 - [Mybatis 이론](./Theory/08Mybatis.md)
     - [build.gradle](./SB08Mybatis/build.gradle)
     - [MyBatis 설정](./SB08Mybatis/src/main/java/com/example/demo/Config/MybatisConfig.java)
@@ -200,7 +200,7 @@
 ### SB09OrmJpa
 > JPA와 ORM
 
-#### ORM JPA
+#### JPA로 객체와 DB 연결
 - [ORM JPA 이론](./Theory/09OrmJpa.md)
     - [JPA 설정](./SB09OrmJpa/src/main/java/com/example/demo/Config/JPAConfig.java)
     - [build.gradle](./SB09OrmJpa/build.gradle)
@@ -240,7 +240,7 @@
 ### SB10TxJpa
 > 트랜잭션 (JPA 와 MyBatis)
 
-#### Transaction
+#### 트랜잭션과 rollback
 - [Transaction 이론](./Theory/10Transaction.md)
     - [서비스 인터페이스](./SB10TxJpa/src/main/java/com/example/demo/Domain/Common/Service/MemoService.java)
     - [서비스 구현](./SB10TxJpa/src/main/java/com/example/demo/Domain/Common/Service/MemoServiceImpl.java)
@@ -261,7 +261,7 @@
 ### SB11RestController
 > REST 컨트롤러
 
-#### Rest Controller
+#### REST 컨트롤러로 JSON 응답
 - [Rest Controller 이론](./Theory/11RestController.md)
     - [REST 기본 컨트롤러](./SB11RestController/src/main/java/com/example/demo/Controller/RestBasicController.java)
     - [build.gradle](./SB11RestController/build.gradle)
@@ -289,7 +289,7 @@
 ### SB12RestfulApi
 > 외부 API 연동
 
-#### External Api
+#### 외부 API 연동
 - [External Api 이론](./Theory/12ExternalApi.md)
     - [application.properties](./SB12RestfulApi/src/main/resources/application.properties)
     - [build.gradle](./SB12RestfulApi/build.gradle)
@@ -336,7 +336,7 @@
 ### SB13FileUpDown
 > 파일 업로드와 다운로드
 
-#### File Up Down
+#### 파일 업로드와 다운로드
 - [File Up Down 이론](./Theory/13FileUpDown.md)
     - [업로드 화면](./SB13FileUpDown/src/main/resources/templates/file/upload.html)
     - [웹 MVC 설정](./SB13FileUpDown/src/main/java/com/example/demo/Config/WebMvcConfig.java)
@@ -352,7 +352,7 @@
 ### SB14Aop
 > AOP
 
-#### Aop
+#### AOP로 공통 기능 분리
 - [Aop 이론](./Theory/14Aop.md)
     - [build.gradle](./SB14Aop/build.gradle)
     - [로깅 Aspect](./SB14Aop/src/main/java/com/example/demo/Aop/LoggingAspect.java)
@@ -364,7 +364,7 @@
 ### SB15Interceptor
 > 필터와 인터셉터
 
-#### Interceptor
+#### 인터셉터로 요청 가로채기
 - [Interceptor 이론](./Theory/15Interceptor.md)
     - [메모 필터](./SB15Interceptor/src/main/java/com/example/demo/Filter/MemoFilter.java)
     - [필터 등록 설정](./SB15Interceptor/src/main/java/com/example/demo/Config/FilterConfig.java)
@@ -376,7 +376,7 @@
 ### SB16Scheduled
 > 스케줄러
 
-#### Scheduled
+#### 스케줄러로 정해진 작업 실행
 - [Scheduled 이론](./Theory/16Scheduled.md)
     - [스케줄 작업](./SB16Scheduled/src/main/java/com/example/demo/Scheduled/ScheduledTasks.java)
     - [시작 클래스](./SB16Scheduled/src/main/java/com/example/demo/DemoApplication.java)
@@ -385,7 +385,7 @@
 ### SB17Listener
 > 이벤트 리스너
 
-#### Listener
+#### 이벤트와 리스너
 - [Listener 이론](./Theory/17Listener.md)
     - [컨텍스트 갱신 리스너](./SB17Listener/src/main/java/com/example/demo/Listener/C01CustomContextRefreshedListener.java)
     - [요청 처리 완료 리스너](./SB17Listener/src/main/java/com/example/demo/Listener/C02RequestHandledEventListener.java)
@@ -401,7 +401,7 @@
 ### SB18HandlerMapping
 > 핸들러 매핑
 
-#### Handler Mapping
+#### 핸들러 매핑
 - [Handler Mapping 이론](./Theory/18HandlerMapping.md)
     - [사용자 정의 핸들러](./SB18HandlerMapping/src/main/java/com/example/demo/Handler/CustomHandler.java)
     - [웹 MVC 설정](./SB18HandlerMapping/src/main/java/com/example/demo/Config/WebMvcConfig.java)
@@ -412,7 +412,7 @@
 ### SB22Batch
 > 배치
 
-#### Batch
+#### 배치로 대량 처리
 - [Batch 이론](./Theory/22Batch.md)
     - [build.gradle](./SB22Batch/build.gradle)
     - [application.properties](./SB22Batch/src/main/resources/application.properties)
@@ -425,7 +425,7 @@
 ### SB23SwaggerUi
 > Swagger UI
 
-#### Swagger Ui
+#### Swagger UI로 API 문서 만들기
 - [Swagger Ui 이론](./Theory/23SwaggerUi.md)
     - [OpenAPI 설정](./SB23SwaggerUi/src/main/java/com/example/demo/config/OpenApiConfig.java)
     - [application.properties](./SB23SwaggerUi/src/main/resources/application.properties)
@@ -436,7 +436,7 @@
 ### SB24Properties
 > 프로파일과 설정값
 
-#### Properties
+#### 설정 파일과 프로파일
 - [Properties 이론](./Theory/24Properties.md)
     - [공통 설정](./SB24Properties/src/main/resources/application.properties)
     - [개발 설정](./SB24Properties/src/main/resources/application-dev.properties)
@@ -448,7 +448,7 @@
 ### SB19SecurityInit
 > Spring Security 기본
 
-#### Security Init
+#### 시큐리티 기초
 - [Security Init 이론](./Theory/19SecurityInit.md)
     - [보안 설정](./SB19SecurityInit/src/main/java/com/example/demo/Config/SecurityConfig.java)
     - [build.gradle](./SB19SecurityInit/build.gradle)
@@ -474,7 +474,7 @@
 ### SB19SecurityOauth2
 > 소셜 로그인
 
-#### Security Oauth2
+#### OAuth2 소셜 로그인
 - [Security Oauth2 이론](./Theory/19SecurityOauth2.md)
     - [application.properties](./SB19SecurityOauth2/src/main/resources/application.properties)
     - [build.gradle](./SB19SecurityOauth2/build.gradle)
@@ -496,7 +496,7 @@
 ### SB19SecurityJwt
 > JWT 인증
 
-#### Security Jwt
+#### JWT 인증
 - [Security Jwt 이론](./Theory/19SecurityJwt.md)
     - [토큰 엔티티](./SB19SecurityJwt/src/main/java/com/example/demo/Domain/Common/Entity/JwtToken.java)
     - [토큰 Repository](./SB19SecurityJwt/src/main/java/com/example/demo/Domain/Common/Repository/JwtTokenRepository.java)
@@ -518,7 +518,7 @@
 ### SB19SecurityRedis
 > Redis 로 Refresh Token 관리
 
-#### Security Redis
+#### Redis로 Refresh Token 관리
 - [Security Redis 이론](./Theory/19SecurityRedis.md)
     - [Redis 설정](./SB19SecurityRedis/src/main/java/com/example/demo/Config/auth/redis/RedisConfig.java)
     - [Redis 설정값](./SB19SecurityRedis/src/main/java/com/example/demo/Config/auth/redis/RedisProperties.java)
