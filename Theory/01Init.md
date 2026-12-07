@@ -14,7 +14,9 @@
 
 ### Spring Boot
 
-> Spring Boot는 스프링 프레임워크를 설정 없이 빠르게 시작하도록 만든 도구이다. 스프링만 쓰면 XML 설정과 서버 배포 설정이 많은데, Spring Boot는 자동 설정(Auto Configuration)으로 필요한 설정을 대신 채우고, 내장 Tomcat을 포함해서 `main` 메서드만 실행하면 웹 서버까지 뜬다.
+> Spring Boot는 스프링 프레임워크를 복잡한 설정 없이 시작하게 해 주는 도구다.
+
+자동 설정(Auto Configuration)이 필요한 설정을 채우고, 내장 Tomcat이 있어 `main` 메서드를 실행하면 웹 서버가 뜬다.
 
 <br>
 
@@ -28,7 +30,18 @@
 
 ### 프로젝트 생성
 
-> Spring Initializr(https://start.spring.io)에서 프로젝트를 만든다. 빌드 도구는 Gradle, 언어는 Java, Spring Boot 버전은 3.5.x를 고르고, Group은 `com.example`, Artifact는 `demo`로 한다. 패키징은 JSP를 쓰기 위해 `War`를 고르고, Java는 21을 쓴다. 의존성은 Spring Web과 Lombok을 추가한다. IntelliJ IDEA에서는 `New Project > Spring Initializr`로 같은 화면에서 만들 수 있다.
+> [Spring Initializr](https://start.spring.io)에서 프로젝트를 만든다.
+
+| 항목 | 값 |
+| --- | --- |
+| 빌드 도구 | Gradle |
+| 언어 | Java 21 |
+| Spring Boot | 3.5.x |
+| Group / Artifact | `com.example` / `demo` |
+| 패키징 | `War`(JSP 사용) |
+| 의존성 | Spring Web, Lombok |
+
+IntelliJ에서는 `New Project > Spring Initializr`가 같은 화면이다.
 
 <br>
 
@@ -38,7 +51,12 @@
 
 ### IntelliJ 설정과 개발 도구
 
-> IntelliJ IDEA에서 프로젝트를 열면 먼저 설정을 확인한다. `프로젝트 구조`에서 SDK와 언어 수준이 지정되어 있는지 보고, 설정의 Gradle 항목에서 빌드와 테스트 실행 주체를 IntelliJ IDEA로 지정하고 종속성의 외부 어노테이션 다운로드를 켠다. 설정에서 import를 자동으로 정리하는 옵션과 마우스 휠로 글꼴 크기를 바꾸는 옵션도 켜 두면 편하다. 압축 파일로 받은 프로젝트는 폴더에서 `idea .`를 실행해 열 수 있다.
+> IntelliJ IDEA에서 프로젝트를 열면 아래 설정을 확인한다.
+
+- `프로젝트 구조`에서 SDK와 언어 수준 지정
+- Gradle 설정에서 빌드와 테스트 실행 주체를 IntelliJ IDEA로 지정, 외부 어노테이션 다운로드 켜기
+- import 자동 정리, 마우스 휠 글꼴 크기 변경 켜기
+- 압축 파일로 받은 프로젝트는 폴더에서 `idea .`로 열기
 
 <br>
 
@@ -50,7 +68,16 @@
 
 <br>
 
-> 단계마다 필요한 의존성은 새 프로젝트를 만들 때 고르거나, 기존 `build.gradle`의 `dependencies`에 한 줄씩 복사해 추가한다. MyBatis는 `mybatis-spring-boot-starter`, JPA는 `spring-boot-starter-data-jpa`, 배치는 `spring-boot-starter-batch`, 커넥션 풀은 `commons-dbcp2`처럼 모듈 이름으로 구분한다. 추가한 뒤에는 Gradle을 새로고침해야 반영된다. 패키징을 `War`로 고르면 외장 톰캣에 배포하는 JSP용 구성이 되고, `Jar`는 톰캣이 내장된다.
+> 의존성은 프로젝트를 만들 때 고르거나 `build.gradle`의 `dependencies`에 추가한다.
+
+| 기능 | 의존성 |
+| --- | --- |
+| MyBatis | `mybatis-spring-boot-starter` |
+| JPA | `spring-boot-starter-data-jpa` |
+| 배치 | `spring-boot-starter-batch` |
+| 커넥션 풀 | `commons-dbcp2` |
+
+추가한 뒤 Gradle을 새로고침한다. `War`는 외장 톰캣 배포(JSP)용이고 `Jar`는 톰캣을 내장한다.
 
 ---
 
@@ -71,7 +98,9 @@ SB01Init
 
 <br>
 
-> `DemoApplication`에 붙은 `@SpringBootApplication`은 설정, 자동 설정, 컴포넌트 검색을 합친 어노테이션이다. 이 클래스가 있는 패키지(`com.example.demo`)와 그 아래 패키지에서 `@Controller`, `@Component` 같은 어노테이션이 붙은 클래스를 찾아 Bean으로 등록하므로, 다른 클래스는 반드시 이 패키지 아래에 둔다. `ServletInitializer`는 외부 Tomcat에 war로 배포할 때 쓰는 진입점이다.
+> `@SpringBootApplication`은 설정, 자동 설정, 컴포넌트 검색을 합친 어노테이션이다.
+
+이 클래스가 있는 패키지(`com.example.demo`)와 그 아래에서 Bean을 찾으므로 다른 클래스도 여기에 둔다. `ServletInitializer`는 외부 Tomcat에 war로 배포할 때의 진입점이다.
 
 <br>
 
@@ -81,7 +110,11 @@ SB01Init
 
 ### build.gradle
 
-> `build.gradle`은 프로젝트의 빌드 설정 파일이다. `plugins`에 Spring Boot와 war 플러그인을 선언하고, `dependencies`에 사용할 라이브러리를 적는다. `spring-boot-starter-web`은 웹 개발에 필요한 라이브러리(Spring MVC, 내장 Tomcat, Jackson)를 묶은 starter이다. JSP를 쓰려면 `tomcat-embed-jasper`와 JSTL 라이브러리를 추가해야 한다.
+> `build.gradle`은 빌드 설정 파일이다.
+
+- `plugins`에 Spring Boot와 war 플러그인, `dependencies`에 라이브러리를 적는다.
+- `spring-boot-starter-web`에는 Spring MVC, 내장 Tomcat, Jackson이 들어 있다.
+- JSP는 `tomcat-embed-jasper`와 JSTL을 추가한다.
 
 <br>
 
@@ -102,7 +135,9 @@ dependencies {
 
 ### application.properties
 
-> `src/main/resources/application.properties`는 애플리케이션 설정 파일이다. 서버 포트(`server.port`), 문자셋 필터, JSP 뷰 위치 같은 값을 `키=값` 형태로 적는다. 포트를 정하지 않으면 8080을 사용한다.
+> `application.properties`는 `키=값`으로 쓰는 애플리케이션 설정 파일이다.
+
+서버 포트(`server.port`, 기본 8080), 문자셋 필터, JSP 뷰 위치 등을 정한다.
 
 <br>
 
@@ -120,7 +155,9 @@ spring.mvc.view.suffix=.jsp
 
 ### 첫 컨트롤러와 JSP
 
-> `@Controller`가 붙은 클래스는 요청을 받는 컨트롤러가 된다. `@GetMapping("/")` 메서드가 `/` 요청을 처리하고, 반환한 문자열 `"index"`에 `prefix`와 `suffix`가 붙어 `/WEB-INF/views/index.jsp`가 화면으로 보인다. 로그는 `System.out.println` 대신 Lombok의 `@Slf4j`가 만든 `log`를 사용한다.
+> `@Controller` 클래스는 요청을 받는다.
+
+`@GetMapping("/")`이 `"index"`를 반환하면 `prefix`, `suffix`가 붙어 `/WEB-INF/views/index.jsp`가 보인다. 로그는 `@Slf4j`의 `log`로 남긴다.
 
 <br>
 

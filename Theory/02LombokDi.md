@@ -12,7 +12,10 @@
 
 ### Lombok
 
-> Lombok은 getter, setter, 생성자, `toString` 같은 반복 코드를 어노테이션으로 대신 만들어 주는 라이브러리이다. 컴파일할 때 코드를 생성하므로 소스에는 보이지 않는다. 사용하려면 `build.gradle`에 `compileOnly`와 `annotationProcessor`로 추가하고, IDE에서는 어노테이션 처리(Annotation Processing)를 켜야 한다. 생성된 메서드는 IntelliJ의 구조 보기(`Ctrl + F12`)에서 확인한다.
+> Lombok은 getter, setter, 생성자, `toString` 같은 반복 코드를 어노테이션으로 만들어 주는 라이브러리다.
+
+- `build.gradle`에 `compileOnly`, `annotationProcessor`로 추가하고 IDE의 Annotation Processing을 켠다.
+- 코드는 컴파일할 때 생기며 구조 보기(`Ctrl + F12`)에서 확인한다.
 
 ---
 
@@ -30,7 +33,7 @@
 
 <br>
 
-> `@AllArgsConstructor`를 쓰면 기본 생성자가 자동으로 만들어지지 않으므로 기본 생성자가 필요하면 `@NoArgsConstructor`를 같이 쓴다. `@Builder`는 필드 순서와 관계없이 원하는 값만 골라 객체를 만들 수 있다.
+> `@AllArgsConstructor`만 쓰면 기본 생성자가 없으므로 `@NoArgsConstructor`를 같이 쓴다. `@Builder`는 원하는 값만 골라 객체를 만든다.
 
 <br>
 
@@ -56,13 +59,22 @@ PersonDTO dto = PersonDTO.builder().name("서길동").addr("울산").build();   
 
 ### Bean과 스프링 컨테이너
 
-> 스프링 컨테이너는 객체를 만들고 관리하는 공간이고, 컨테이너가 관리하는 객체를 Bean이라고 한다. 프로그래머가 `new`로 직접 만드는 대신 스프링이 Bean을 하나 만들어 두고(기본은 싱글톤) 필요한 곳에 넣어 준다. 컨테이너 자체는 `ApplicationContext`로 주입받을 수 있고, `getBean("이름")`으로 Bean을 꺼낼 수 있다.
+> 스프링 컨테이너가 만들고 관리하는 객체를 Bean이라고 한다.
+
+Bean은 기본적으로 하나만 만들어(싱글톤) 필요한 곳에 넣어 준다. 컨테이너는 `ApplicationContext`이며 `getBean("이름")`으로 꺼낸다.
 
 ---
 
 ### Bean 등록 방법
 
-> Bean을 등록하는 방법은 두 가지이다. 클래스 위에 `@Component`(또는 `@Controller`, `@Service`, `@Repository`)를 붙이면 스프링이 컴포넌트 검색으로 찾아 등록한다. 직접 만들어야 하는 객체는 `@Configuration` 클래스 안에 `@Bean` 메서드를 만들어 반환한 객체를 등록한다. Bean 이름은 클래스 이름의 첫 글자를 소문자로 한 것(컴포넌트) 또는 메서드 이름(`@Bean`)이고, `@Bean(name = "personBean")`처럼 직접 정할 수도 있다.
+> Bean은 두 가지 방법으로 등록한다.
+
+| 방법 | 대상 | Bean 이름 |
+| --- | --- | --- |
+| `@Component`, `@Controller`, `@Service`, `@Repository` | 직접 만든 클래스 | 클래스 이름(첫 글자 소문자) |
+| `@Configuration`의 `@Bean` 메서드 | 직접 생성해야 하는 객체 | 메서드 이름 |
+
+이름은 `@Bean(name = "personBean")`처럼 정할 수 있다.
 
 <br>
 
@@ -88,7 +100,9 @@ public class PersonConfig {
 
 ### 의존성 주입
 
-> 의존성 주입(DI, Dependency Injection)은 클래스가 필요한 객체를 직접 만들지 않고 외부(스프링)에서 넣어 받는 방식이다. 객체 사이의 결합이 약해지고 테스트하기 쉬워진다. `@Autowired`를 필드에 붙이면 같은 타입의 Bean을 찾아 주입한다. 같은 타입의 Bean이 여러 개이면 필드 이름이 Bean 이름과 같은 것을 주입하므로, `personBean01`, `personBean`처럼 이름을 맞춰 구분한다.
+> 의존성 주입(DI)은 필요한 객체를 직접 만들지 않고 스프링에게서 받는 방식이다.
+
+`@Autowired` 필드에는 같은 타입의 Bean이 들어온다. 같은 타입이 여러 개면 필드 이름과 같은 Bean이 들어온다(`personBean01`, `personBean`).
 
 <br>
 
