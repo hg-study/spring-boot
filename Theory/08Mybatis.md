@@ -16,7 +16,9 @@
 
 ### SQL 매퍼
 
-> 순수 JDBC는 연결 열기, 바인딩, 결과 변환, 닫기를 메서드마다 반복해야 한다. MyBatis는 SQL을 자바 코드와 분리해 XML이나 어노테이션으로 관리하고, 파라미터 바인딩과 조회 결과의 DTO 변환을 자동으로 해 주는 SQL 매퍼 프레임워크이다. SQL을 직접 작성하므로 복잡한 쿼리와 DB 전용 기능을 그대로 쓸 수 있다.
+> MyBatis는 SQL을 XML이나 어노테이션으로 관리하는 SQL 매퍼다.
+
+파라미터 바인딩과 결과의 DTO 변환을 대신 해 주고, SQL은 직접 작성한다.
 
 <br>
 
@@ -30,7 +32,14 @@
 
 ### 의존성과 설정
 
-> `mybatis-spring-boot-starter`를 추가하면 MyBatis와 스프링 연동 라이브러리가 들어온다. 설정은 `DataSource`와 Mapper XML 위치를 알려 주는 것이 핵심이다. `SqlSessionFactory`(SQL 실행 객체를 만드는 공장)를 Bean으로 만들고 `setDataSource`, `setMapperLocations`를 지정한다. `SqlSessionTemplate`은 스프링이 관리하는 `SqlSession`이며 트랜잭션과 함께 동작한다. `application.properties`의 `mybatis.mapper-locations=classpath*:mapper/*.xml`로 같은 설정을 할 수도 있다.
+> `mybatis-spring-boot-starter`를 추가하고 `DataSource`와 Mapper XML 위치를 설정한다.
+
+| Bean | 역할 |
+| --- | --- |
+| `SqlSessionFactory` | `setDataSource`, `setMapperLocations` |
+| `SqlSessionTemplate` | 트랜잭션과 함께 동작하는 `SqlSession` |
+
+`mybatis.mapper-locations=classpath*:mapper/*.xml`로도 설정한다.
 
 <br>
 
@@ -52,7 +61,9 @@ public SqlSessionFactory sqlSessionFactory() throws Exception {
 
 ### 어노테이션 SQL
 
-> 인터페이스에 `@Mapper`를 붙이고 메서드 위에 `@Insert`, `@Select`, `@Update`, `@Delete`로 SQL을 쓰면 MyBatis가 구현체를 자동으로 만든다. SQL 안의 `#{이름}`은 매개변수 DTO의 필드(또는 Map의 키)를 `PreparedStatement`의 `?`로 바인딩한다. 간단한 SQL에는 편하지만 SQL이 길어지면 XML이 읽기 쉽다.
+> `@Mapper` 인터페이스의 메서드에 `@Select` 같은 어노테이션으로 SQL을 쓰면 구현체가 만들어진다.
+
+`#{이름}`은 DTO 필드나 Map 키를 `?`로 바인딩한다. SQL이 길면 XML에 쓴다.
 
 <br>
 
@@ -69,7 +80,7 @@ public interface MemoMapper {
 
 <br>
 
-> `@SelectKey`는 `insert` 후 자동 증가된 id를 조회해 DTO의 `id`에 채워 준다. 실무에서는 `@Options(useGeneratedKeys = true, keyProperty = "id")`가 더 안전하다.
+> `@SelectKey`는 `insert` 뒤에 생긴 id를 DTO에 채운다. `@Options(useGeneratedKeys = true, keyProperty = "id")`도 쓴다.
 
 <br>
 
@@ -79,7 +90,12 @@ public interface MemoMapper {
 
 ### XML SQL
 
-> SQL을 XML 파일(`resources/mapper/*.xml`)에 쓰는 방식이다. `<mapper namespace="...">`의 namespace는 매퍼 인터페이스의 전체 이름과 같아야 하고, 각 태그(`<select>`, `<insert>`, `<update>`, `<delete>`)의 `id`는 인터페이스의 메서드 이름과 같아야 한다. 조회 태그에는 결과를 담을 타입을 `resultType`으로 지정한다. XML 안에서 부등호는 `&gt;`(>), `&lt;`(<)로 써야 한다.
+> SQL을 `resources/mapper/*.xml`에 쓰는 방식이다.
+
+- `namespace`는 매퍼 인터페이스의 전체 이름
+- 태그의 `id`는 메서드 이름
+- 조회 결과 타입은 `resultType`
+- 부등호는 `&gt;`, `&lt;`
 
 <br>
 
@@ -99,7 +115,14 @@ public interface MemoMapper {
 
 ### 파라미터 바인딩
 
-> `#{}`는 `?`로 바인딩해서 안전하다. `${}`는 값을 SQL 문자열에 그대로 붙이므로 컬럼 이름처럼 `?`로 바인딩할 수 없는 곳에만 쓰고, 사용자 입력을 넣으면 SQL 인젝션 위험이 있어서 허용한 값만 넘긴다. 매개변수가 두 개 이상이면 `@Param("이름")`으로 이름을 붙여야 SQL에서 이름으로 쓸 수 있다.
+> `#{}`와 `${}`는 값을 넣는 방식이 다르다.
+
+| 문법 | 방식 | 쓰는 곳 |
+| --- | --- | --- |
+| `#{}` | `?` 바인딩 | 값 |
+| `${}` | 문자열 그대로 삽입 | 컬럼 이름, 허용한 값만 |
+
+매개변수가 둘 이상이면 `@Param("이름")`을 붙인다.
 
 <br>
 
@@ -112,13 +135,15 @@ List<MemoDTO> selectAllContains(@Param("type") String type, @Param("keyword") St
 
 ### 결과 매핑
 
-> 조회 결과는 컬럼 이름과 같은 이름의 DTO 필드에 자동으로 채워진다. DTO가 없으면 `Map<String, Object>`로 받아 컬럼 이름을 키로 쓴다. 컬럼과 필드 이름이 다를 때는 `@Results`와 `@Result(property, column)`(XML에서는 `<resultMap>`)으로 연결한다.
+> 결과는 컬럼과 이름이 같은 필드에 채워진다.
+
+DTO가 없으면 `Map<String, Object>`로 받고, 이름이 다르면 `@Results`(`<resultMap>`)로 연결한다.
 
 ---
 
 ### 동적 SQL
 
-> 조건에 따라 SQL이 달라져야 할 때 XML 태그로 SQL을 조립한다.
+> 조건에 따라 달라지는 SQL은 XML 태그로 조립한다.
 
 <br>
 
@@ -145,7 +170,9 @@ List<MemoDTO> selectAllContains(@Param("type") String type, @Param("keyword") St
 
 ### DAO와 SqlSession
 
-> `SqlSession`은 SQL을 실행하는 객체이다. `selectOne`, `selectList`, `insert`, `update`, `delete`에 SQL의 이름(`namespace.id`)과 파라미터를 넘긴다. 인터페이스를 직접 주입받아 호출하는 방식(`@Mapper`)이 더 간단해서 많이 쓴다. 이 단계의 메모 DAO는 `SqlSession`으로 호출하고, 연습문제의 상품 DAO는 `@Mapper` 인터페이스를 주입받아 호출한다.
+> `SqlSession`은 `selectOne`, `selectList`, `insert`에 `namespace.id`와 파라미터를 넘겨 SQL을 실행한다.
+
+메모 DAO는 `SqlSession`, 상품 DAO는 `@Mapper` 인터페이스를 쓴다.
 
 <br>
 
@@ -161,7 +188,7 @@ List<MemoDTO> list = sqlSession.selectList("com.example.demo.Domain.Common.Mappe
 
 ### 연습문제
 
-> 상품(Product) 테이블로 어노테이션 SQL(등록, 조회, 수정, 삭제), XML 조회, 동적 SQL 검색(상품명 LIKE와 재고 이상)을 구현하고, DAO와 컨트롤러까지 연결했다.
+> 상품(Product) 테이블로 어노테이션 SQL, XML 조회, 동적 검색(상품명 LIKE, 재고 이상)을 만든다.
 
 <br>
 

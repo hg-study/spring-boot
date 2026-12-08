@@ -14,13 +14,17 @@
 
 ### JDBC와 DataSource
 
-> JDBC는 자바에서 DB에 접속하는 표준 API이다. 순수 JDBC는 `DriverManager.getConnection`으로 요청마다 연결을 새로 만들고 닫아서 느리다. `DataSource`는 DB 연결(Connection)을 만들어 주는 표준 인터페이스이며, 스프링은 이 객체를 Bean으로 만들어 필요한 곳에 주입한다. DAO는 `DataSource`에서 연결을 빌려 SQL을 실행한다.
+> `DataSource`는 DB 연결을 만들어 주는 자바 표준 인터페이스다.
+
+`DriverManager`로 요청마다 연결하면 느리다. 스프링은 `DataSource`를 Bean으로 만들어 주입하고 DAO가 연결을 빌려 쓴다.
 
 ---
 
 ### 커넥션 풀
 
-> 커넥션 풀은 DB 연결을 미리 여러 개 만들어 두고 요청이 오면 빌려주고, 다 쓴 연결은 반납받아 재사용하는 방식이다. 연결을 만드는 비용이 줄고 동시에 열리는 연결 수도 제한할 수 있다. `Connection.close()`는 실제 연결을 끊는 것이 아니라 풀로 반납하는 동작이다.
+> 커넥션 풀은 DB 연결을 미리 만들어 빌려 쓰고 반납받는 방식이다.
+
+`close()`는 연결을 끊지 않고 풀에 반납한다.
 
 <br>
 
@@ -34,7 +38,9 @@
 
 ### 의존성
 
-> `spring-boot-starter-jdbc`가 JDBC 지원과 HikariCP를 가져온다. DB 드라이버는 실행할 때만 필요해서 `runtimeOnly 'com.mysql:mysql-connector-j'`로 추가한다. DBCP2를 쓰려면 `commons-dbcp2`를 따로 추가한다. 이 단계부터는 화면을 Thymeleaf로만 만들어서 JSP 관련 의존성(`war`, `tomcat-embed-jasper`)을 뺐다.
+> `spring-boot-starter-jdbc`에는 JDBC 지원과 HikariCP가 들어 있다.
+
+드라이버는 `runtimeOnly 'com.mysql:mysql-connector-j'`, DBCP2는 `commons-dbcp2`를 추가한다. 이 단계부터 JSP 의존성을 빼고 Thymeleaf만 쓴다.
 
 <br>
 
@@ -52,7 +58,14 @@ implementation 'org.apache.commons:commons-dbcp2:2.14.0'
 
 ### DataSource 설정
 
-> DataSource를 만드는 방법은 두 가지이다. 첫째, `application.properties`에 `spring.datasource.url`, `driver-class-name`, `username`, `password`를 적으면 Spring Boot가 HikariCP DataSource를 자동으로 만든다. 둘째, `@Configuration` 클래스에서 `@Bean` 메서드로 직접 만든다. 이 프로젝트는 둘째 방식을 써서 DB 주소와 계정이 코드에 보이므로, 비밀번호는 실제 값 대신 `YOUR_PASSWORD`로 가려 두었다.
+> `DataSource`는 설정 파일이나 `@Bean`으로 만든다.
+
+| 방법 | 내용 |
+| --- | --- |
+| `application.properties` | `spring.datasource.*`를 적으면 HikariCP 자동 생성 |
+| `@Configuration`의 `@Bean` | 코드로 직접 생성(이 프로젝트) |
+
+비밀번호는 `YOUR_PASSWORD`를 본인 값으로 바꾼다.
 
 <br>
 
@@ -83,7 +96,9 @@ public class DataSourceConfig {
 
 ### DAO와 CRUD
 
-> DAO(Data Access Object)는 DB 접근을 전담하는 클래스이며 `@Repository`를 붙여 Bean으로 등록한다. `@Autowired`로 `DataSource`를 주입받고, 메서드마다 `try-with-resources`로 연결을 빌려 SQL을 실행한다. 블록이 끝나면 `Connection`, `PreparedStatement`, `ResultSet`이 자동으로 닫힌다. SQL의 값은 `?`로 두고 `setXxx`로 바인딩해서 SQL 인젝션을 막는다.
+> DAO는 DB 접근을 맡는 클래스이며 `@Repository`로 등록한다.
+
+주입받은 `DataSource`에서 `try-with-resources`로 연결을 빌리고, 값은 `?`와 `setXxx`로 넣는다.
 
 <br>
 
@@ -108,7 +123,7 @@ try (Connection conn = dataSource.getConnection();
 
 <br>
 
-> `id`가 `auto_increment`이면 `insert`에서 `null`을 넣어 DB가 번호를 붙이게 한다. 컬럼이 많을 때는 `insert into tbl_memo(title, writer, ...) values(...)`처럼 컬럼 이름을 적어야 컬럼 순서가 바뀌어도 안전하다.
+> `auto_increment`인 `id`에는 `null`을 넣는다. `insert into tbl_memo(title, writer, ...)`처럼 컬럼 이름을 적으면 순서가 바뀌어도 안전하다.
 
 <br>
 
@@ -118,7 +133,9 @@ try (Connection conn = dataSource.getConnection();
 
 ### 계층 구조
 
-> 요청 처리를 역할별 계층으로 나눈다. Controller는 요청과 응답을, DAO는 DB 접근을 맡는다. 저장 후에는 `redirect`로 목록에 보내고 결과 메시지는 `RedirectAttributes.addFlashAttribute`로 한 번만 전달한다. 컨트롤러 안에 `@ExceptionHandler`를 두면 DB 예외를 그 컨트롤러에서 처리해 오류 화면으로 보낼 수 있다.
+> Controller는 요청과 응답, DAO는 DB 접근을 맡는다.
+
+저장 후에는 `redirect`하고 메시지는 `addFlashAttribute`로 전달한다. DB 예외는 `@ExceptionHandler`에서 처리한다.
 
 <br>
 
@@ -135,7 +152,7 @@ try (Connection conn = dataSource.getConnection();
 
 ### 테스트
 
-> `@SpringBootTest`로 스프링 컨테이너를 띄우고 `DataSource`나 DAO를 주입받아 실제 DB에 접속해 확인한다. `assertNotNull`은 대상이 `null`이면 테스트를 실패로 처리한다. 테스트를 실행하려면 MySQL에 `testdb`와 테이블이 있어야 한다(`sql/schema.sql`).
+> `@SpringBootTest`로 컨테이너를 띄워 `DataSource`와 DAO를 실제 DB로 확인한다. MySQL에 `testdb`와 테이블(`sql/schema.sql`)이 필요하다.
 
 <br>
 
@@ -149,7 +166,7 @@ try (Connection conn = dataSource.getConnection();
 
 ### 연습문제
 
-> 도서(Book) 테이블의 CRUD 전체를 Service 없이 컨트롤러가 DAO를 직접 호출하는 구조로 구현했다. 목록, 등록 폼과 처리, 수정 폼과 처리, 삭제 순서이다.
+> 도서(Book) CRUD를 컨트롤러가 DAO를 직접 호출하는 구조로 만든다.
 
 <br>
 
