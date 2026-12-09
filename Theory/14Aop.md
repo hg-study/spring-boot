@@ -14,7 +14,9 @@
 
 ### AOP란
 
-> AOP(Aspect Oriented Programming, 관점 지향 프로그래밍)는 로깅, 트랜잭션, 보안 검사, 실행 시간 측정처럼 여러 곳에 반복되는 공통 기능(횡단 관심사)을 핵심 로직에서 분리해 한곳에 정의하는 방식이다. 메서드마다 시작과 끝에 로그 코드를 넣는 대신, 공통 기능을 한 클래스에 쓰고 적용할 대상만 지정하면 스프링이 대상 메서드가 호출될 때 그 코드를 끼워 넣는다. 이미 쓴 `@Transactional`도 AOP로 동작한다.
+> AOP는 로깅, 트랜잭션처럼 반복되는 공통 기능(횡단 관심사)을 분리해 한곳에 정의하는 방식이다.
+
+적용 대상을 지정하면 호출할 때 스프링이 끼워 넣는다. `@Transactional`도 AOP다.
 
 ---
 
@@ -33,7 +35,7 @@
 
 ### 의존성
 
-> `spring-boot-starter-aop`를 추가하면 AspectJ 어노테이션(`@Aspect`, `@Before`, `@Around` 등)과 프록시 생성 기능이 들어온다.
+> `spring-boot-starter-aop`를 추가하면 AspectJ 어노테이션을 쓸 수 있다.
 
 <br>
 
@@ -59,13 +61,15 @@ implementation 'org.springframework.boot:spring-boot-starter-aop'
 
 <br>
 
-> `@Around`는 `ProceedingJoinPoint.proceed()`로 대상 메서드를 직접 실행한다. 실행 전후 처리, 반환값 변경, 대상 실행 여부 결정까지 할 수 있어서 가장 강력하다. 다만 `proceed()`의 결과를 반드시 반환해야 호출한 쪽이 값을 받는다. `@Before`와 `@After`에서는 `JoinPoint`로 호출된 메서드 이름과 인자를 얻는다.
+> `@Around`는 `proceed()`로 대상 메서드를 직접 실행하고 결과를 반환해야 한다.
+
+`@Before`, `@After`는 `JoinPoint`로 메서드 이름과 인자를 얻는다.
 
 ---
 
 ### 포인트컷 표현식
 
-> 가장 많이 쓰는 표현식은 `execution`이다. `execution(반환타입 패키지.클래스.메서드(매개변수))` 형태이며 `*`는 모든 것, `(..)`는 모든 매개변수를 뜻한다.
+> `execution(반환타입 패키지.클래스.메서드(매개변수))` 형태이며 `*`는 모든 것, `(..)`는 모든 매개변수다.
 
 <br>
 
@@ -84,7 +88,9 @@ implementation 'org.springframework.boot:spring-boot-starter-aop'
 
 ### 동작 원리
 
-> 스프링은 대상 객체를 직접 쓰지 않고 프록시 객체로 감싸 Bean으로 등록한다. 서비스를 호출하면 프록시가 먼저 받아 Advice를 실행하고 대상 메서드를 호출한다. 그래서 같은 클래스 안에서 다른 메서드를 직접 호출(`this.method()`)하면 프록시를 거치지 않아 AOP가 적용되지 않는다. 또한 스프링 Bean으로 등록된 객체의 `public` 메서드에만 적용된다.
+> 스프링은 대상 객체를 프록시로 감싸 Bean으로 등록한다.
+
+같은 클래스에서 `this.method()`로 부르면 적용되지 않고, Bean의 `public` 메서드에만 적용된다.
 
 <br>
 
@@ -96,7 +102,7 @@ implementation 'org.springframework.boot:spring-boot-starter-aop'
 
 ### 사용 예
 
-> 서비스 패키지 전체의 메서드에 `@Around`를 적용해 실행 시간을 측정하고 반환값을 로그로 남긴다. `AopTestService`의 `run1`에는 `@Before`, `@After`, `@Around`가 모두 적용되고, `run2`에는 `@Around`만 적용된다. 테스트를 실행하면 콘솔 로그의 순서로 확인할 수 있다.
+> 서비스 패키지에 `@Around`로 실행 시간과 반환값을 기록한다. `run1`에는 세 Advice, `run2`에는 `@Around`만 적용해 로그 순서를 확인한다.
 
 <br>
 

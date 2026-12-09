@@ -1,6 +1,6 @@
 # Interceptor
 
-- [요청 처리 흐름과 끼어들 수 있는 지점](#요청-처리-흐름과-끼어들-수-있는-지점)
+- [요청 처리 흐름](#요청-처리-흐름)
 - [서블릿 필터](#서블릿-필터)
 - [인터셉터](#인터셉터)
 - [필터, 인터셉터, AOP 비교](#필터-인터셉터-aop-비교)
@@ -9,9 +9,15 @@
 
 ---
 
-### 요청 처리 흐름과 끼어들 수 있는 지점
+### 요청 처리 흐름
 
-> 요청이 들어와 응답이 나갈 때까지 여러 지점에서 공통 작업을 끼워 넣을 수 있다. 서블릿 컨테이너 영역에서는 필터가, 스프링 MVC 영역에서는 인터셉터가, 서비스 메서드 호출 영역에서는 AOP가 동작한다. 로그인 검사, 로그 기록, 실행 시간 측정, 문자셋 설정 같은 공통 작업을 컨트롤러마다 반복하지 않고 한곳에 모으는 방법이다.
+> 공통 작업은 필터, 인터셉터, AOP 세 지점에 둘 수 있다.
+
+| 지점 | 영역 |
+| --- | --- |
+| 필터 | 서블릿 컨테이너 |
+| 인터셉터 | 스프링 MVC |
+| AOP | 메서드 호출 |
 
 <br>
 
@@ -23,7 +29,9 @@
 
 ### 서블릿 필터
 
-> `jakarta.servlet.Filter`를 구현한 서블릿 필터는 요청이 `DispatcherServlet`에 도달하기 전과 응답이 나간 뒤에 실행된다. `chain.doFilter()`의 앞은 요청 전, 뒤는 응답 후 코드이다. Spring Boot에서는 `FilterRegistrationBean`으로 필터 객체, 적용할 주소 패턴(`addUrlPatterns`), 실행 순서(`setOrder`, 작을수록 먼저)를 정해 등록한다.
+> 서블릿 필터는 `DispatcherServlet` 전후에 실행된다.
+
+`FilterRegistrationBean`으로 `addUrlPatterns`, `setOrder`(작을수록 먼저)를 정해 등록한다.
 
 <br>
 
@@ -46,7 +54,9 @@ public FilterRegistrationBean<MemoFilter> memoFilter() {
 
 ### 인터셉터
 
-> 인터셉터는 스프링 MVC 안에서 컨트롤러 실행 전후에 끼어드는 객체이며 `HandlerInterceptor`를 구현한다. 필터와 달리 어떤 컨트롤러 메서드(handler)가 실행될지 알 수 있고 `ModelAndView`도 다룰 수 있다. 메서드는 세 가지이다.
+> 인터셉터는 `HandlerInterceptor`를 구현해 컨트롤러 전후에 끼어든다.
+
+필터와 달리 실행될 handler와 `ModelAndView`를 다룰 수 있다.
 
 <br>
 
@@ -58,7 +68,7 @@ public FilterRegistrationBean<MemoFilter> memoFilter() {
 
 <br>
 
-> 인터셉터는 `WebMvcConfigurer`의 `addInterceptors`에서 `addPathPatterns`로 적용할 주소를, `excludePathPatterns`로 제외할 주소(정적 자원)를 정해 등록한다.
+> `addInterceptors`에서 `addPathPatterns`, `excludePathPatterns`로 적용 주소를 정한다.
 
 <br>
 
