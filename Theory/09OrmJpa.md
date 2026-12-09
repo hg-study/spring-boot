@@ -16,7 +16,13 @@
 
 ### ORM과 JPA
 
-> ORM(Object Relational Mapping)은 객체와 관계형 DB의 테이블을 연결해, SQL을 직접 쓰지 않고 객체를 다루면 SQL이 만들어져 실행되게 하는 기술이다. JPA는 자바의 ORM 표준 인터페이스이고, Hibernate가 가장 널리 쓰이는 구현체이다. Spring Data JPA는 JPA 위에 Repository 인터페이스를 얹어 반복되는 CRUD 코드를 없앤다.
+> ORM은 객체와 테이블을 연결해 SQL을 대신 만들어 주는 기술이다.
+
+| 이름 | 역할 |
+| --- | --- |
+| JPA | 자바 ORM 표준 인터페이스 |
+| Hibernate | JPA 구현체 |
+| Spring Data JPA | Repository로 CRUD 제공 |
 
 <br>
 
@@ -30,7 +36,16 @@
 
 ### 의존성과 설정
 
-> `spring-boot-starter-data-jpa`를 추가한다. `hbm2ddl.auto`(Spring Boot 설정은 `spring.jpa.hibernate.ddl-auto`)는 엔티티에 맞춰 테이블을 만들지 정한다. `none`은 사용 안 함, `validate`는 검증만, `update`는 바뀐 부분만 수정, `create`는 시작할 때마다 새로 생성한다. `show_sql`을 켜면 실행되는 SQL을 콘솔에서 볼 수 있다. 이 단계는 설정을 자바 코드(`JPAConfig`)로 직접 만들어 어떤 Bean이 필요한지 확인했다.
+> `spring-boot-starter-data-jpa`를 추가한다.
+
+| `ddl-auto` | 동작 |
+| --- | --- |
+| `none` | 사용 안 함 |
+| `validate` | 검증만 |
+| `update` | 바뀐 부분 수정 |
+| `create` | 시작할 때마다 새로 생성 |
+
+`show_sql`은 SQL을 콘솔에 보여 준다. 이 단계는 `JPAConfig`로 직접 설정한다.
 
 <br>
 
@@ -51,7 +66,12 @@ spring.jpa.show-sql=true
 
 ### 엔티티 매핑
 
-> 엔티티는 DB 테이블과 매핑되는 클래스이다. `@Entity`를 붙이고 `@Id`로 기본키를 지정한다. 기본 생성자가 반드시 있어야 한다. `@Table(name)`은 테이블 이름, `@Column`은 컬럼 속성(`length`, `nullable`)을 정한다. 기본키를 DB가 만들게 하려면 `@GeneratedValue(strategy = GenerationType.IDENTITY)`를 붙이며 MySQL의 `auto_increment`에 해당한다. 필드 이름은 `camelCase`에서 컬럼의 `snake_case`로 바뀐다.
+> 엔티티는 테이블과 매핑되는 클래스다.
+
+- `@Entity`, `@Id`, 기본 생성자가 필요하다.
+- `@Table(name)`, `@Column`(`length`, `nullable`)으로 속성을 정한다.
+- `GenerationType.IDENTITY`는 `auto_increment`다.
+- `camelCase` 필드는 `snake_case` 컬럼이 된다.
 
 <br>
 
@@ -75,7 +95,9 @@ public class Memo {
 
 ### Repository와 기본 CRUD
 
-> `JpaRepository<엔티티, 기본키 타입>`을 상속한 인터페이스를 만들면 구현 없이 CRUD 메서드가 제공된다. `save`는 기본키가 없거나 DB에 없으면 `insert`, 있으면 `update`를 실행한다. `findById`는 결과가 없을 수 있어 `Optional`로 돌려주고, `findAll`, `deleteById`, `count`가 있다.
+> `JpaRepository<엔티티, 기본키 타입>`을 상속하면 CRUD 메서드가 생긴다.
+
+`save`는 새 데이터면 `insert`, 있으면 `update`다. `findById`는 `Optional`을 돌려준다.
 
 <br>
 
@@ -95,7 +117,15 @@ public class Memo {
 
 ### 쿼리 메서드
 
-> 메서드 이름을 규칙에 맞게 선언하면 JPA가 이름을 분석해 쿼리를 만든다. `findBy필드`는 일치 조회, `And`, `Or`로 조건을 연결하고, `Contains`는 `like '%값%'`, `StartingWith`는 `like '값%'`, `Between`, `OrderBy필드Asc`, `countBy필드`, `deleteBy필드` 같은 키워드를 쓴다.
+> 쿼리 메서드는 메서드 이름으로 쿼리를 만든다.
+
+| 키워드 | 의미 |
+| --- | --- |
+| `findBy필드` | 일치 조회 |
+| `And`, `Or` | 조건 연결 |
+| `Contains`, `StartingWith` | `like` |
+| `Between`, `OrderBy필드Asc` | 범위, 정렬 |
+| `countBy`, `deleteBy` | 개수, 삭제 |
 
 <br>
 
@@ -114,7 +144,9 @@ int countByBookName(String bookName);
 
 ### JPQL
 
-> 이름 규칙으로 표현하기 어려운 쿼리는 `@Query`에 JPQL을 쓴다. JPQL은 테이블이 아니라 엔티티와 필드 이름으로 쓰는 객체 지향 쿼리 언어이다. 파라미터는 위치(`?1`, `?2`) 또는 이름(`:role`, `@Param`)으로 바인딩하며 이름 방식이 순서가 바뀌어도 안전하다.
+> JPQL은 엔티티와 필드 이름으로 쓰는 쿼리이며 `@Query`에 작성한다.
+
+파라미터는 `?1`이나 `:role`(`@Param`)로 받는다.
 
 <br>
 
@@ -131,7 +163,9 @@ List<User> selectAllByRole_2(@Param("role") String r);
 
 ### 페이징
 
-> 목록이 많을 때 한 페이지씩 나눠 가져오는 기능이다. `PageRequest.of(페이지번호, 건수, 정렬)`로 `Pageable`을 만들어 `findAll(pageable)`에 넘기면 `Page`가 돌아온다. 페이지 번호는 0부터 시작한다. `Page`에서 현재 페이지, 전체 페이지 수, 전체 건수, 이전, 다음 페이지 여부와 내용(`getContent`)을 얻는다. 화면 아래 번호 묶음(블럭)은 전체 페이지 수와 현재 페이지로 계산한다.
+> 페이징은 목록을 한 페이지씩 가져온다.
+
+`PageRequest.of(번호, 건수, 정렬)`을 `findAll`에 넘기면 `Page`가 온다. 번호는 0부터이고 화면의 번호 블럭은 전체 페이지 수로 계산한다.
 
 <br>
 
@@ -150,7 +184,11 @@ page.getTotalPages();    // 전체 페이지 수
 
 ### 연관관계 매핑
 
-> 테이블 사이의 관계를 객체 참조로 표현한다. `@ManyToOne`은 다대일(여러 대여가 한 회원에 속함)이며 외래키를 가진 쪽(N)에 붙인다. `@JoinColumn`은 외래키 컬럼을 지정한다. `fetch`는 연관 객체를 가져오는 시점으로, `EAGER`는 함께 즉시 조회하고 `LAZY`는 실제로 사용할 때 조회한다. 연관 객체를 매번 따로 조회하면 쿼리가 많아지는 N+1 문제가 생길 수 있어, JPQL의 `JOIN FETCH`로 한 번에 가져온다.
+> 테이블 관계는 객체 참조로 표현한다.
+
+- `@ManyToOne`은 외래키가 있는 쪽에 붙이고 `@JoinColumn`으로 컬럼을 정한다.
+- `EAGER`는 함께 조회, `LAZY`는 쓸 때 조회한다.
+- N+1 문제는 `JOIN FETCH`로 줄인다.
 
 <br>
 
@@ -162,7 +200,7 @@ private User user;
 
 <br>
 
-> 연관 객체의 필드로 조회하는 쿼리 메서드는 언더스코어로 경로를 표현한다(`findByBoard_Id`).
+> 연관 객체의 필드는 `findByBoard_Id`처럼 언더스코어로 적는다.
 
 <br>
 
@@ -172,7 +210,7 @@ private User user;
 
 ### 연습문제
 
-> 게시글(1)과 댓글(N)의 관계를 엔티티로 매핑하고, Repository와 컨트롤러, Thymeleaf 화면까지 연결했다. 댓글을 저장할 때 게시글 엔티티를 넣으면 외래키(`board_id`)가 저장된다. 화면은 `http://localhost:8090/exrel/board`에서 확인한다.
+> 게시글(1)과 댓글(N)을 매핑해 Thymeleaf 화면까지 만든다. 화면은 `http://localhost:8090/exrel/board`다.
 
 <br>
 
