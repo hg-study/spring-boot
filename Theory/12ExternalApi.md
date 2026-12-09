@@ -16,7 +16,12 @@
 
 ### 외부 API 연동 방식
 
-> 외부 서비스의 기능(날씨, 로그인, 결제, 문자)을 쓰려면 그 서비스가 공개한 HTTP API를 호출한다. 호출하는 방법은 두 가지이다. 서버가 `RestTemplate` 같은 HTTP 클라이언트로 직접 호출하는 방법과, 브라우저의 JavaScript SDK가 호출하고 서버는 결과를 검증하는 방법이다. 비밀 키가 필요한 호출은 반드시 서버에서 하고, 키가 노출되어도 되는 지도 같은 화면 기능만 JavaScript SDK에 맡긴다.
+> 외부 서비스 기능은 공개된 HTTP API를 호출해 쓴다.
+
+| 호출 위치 | 맡기는 것 |
+| --- | --- |
+| 서버(`RestTemplate`) | 비밀 키가 필요한 호출, 결과 검증 |
+| 브라우저(JavaScript SDK) | 지도 같은 화면 기능 |
 
 <br>
 
@@ -28,7 +33,12 @@
 
 ### RestTemplate
 
-> `RestTemplate`은 스프링의 동기 HTTP 클라이언트이다. `exchange(주소, HttpMethod, HttpEntity, 응답타입)`으로 요청하고 응답을 객체로 변환해 받는다. `HttpEntity`는 헤더와 본문을 합친 요청 정보이다. 쿼리 스트링은 `UriComponentsBuilder`로 만들고 `encode()`로 한 번만 인코딩한다. 응답 JSON을 받을 클래스는 JSON 키 이름과 필드 이름을 같게 만들며, JSON to POJO 변환 사이트를 쓰면 편하다. 본문 형식이 `application/x-www-form-urlencoded`이면 `MultiValueMap`, JSON이면 `JSONObject`를 쓴다.
+> `RestTemplate`은 스프링의 동기 HTTP 클라이언트다.
+
+- `exchange(주소, HttpMethod, HttpEntity, 응답타입)`으로 요청한다.
+- 쿼리 스트링은 `UriComponentsBuilder`로 만들고 `encode()`는 한 번만 한다.
+- 응답 클래스의 필드는 JSON 키와 같게 만든다.
+- 폼 형식 본문은 `MultiValueMap`, JSON은 `JSONObject`를 쓴다.
 
 <br>
 
@@ -43,7 +53,9 @@ ResponseEntity<String> response = new RestTemplate().exchange(url, HttpMethod.PO
 
 ### API 키 관리
 
-> 키와 시크릿은 코드에 적지 않고 설정 파일에서 `@Value("${이름}")`로 읽는다. 실제 값이 든 설정 파일(`application-dev.properties` 등)은 저장소에 올리지 않고 `.gitignore`에 넣는다. 이 저장소의 `application.properties`에는 `YOUR_...` 형태의 자리 표시자만 두었으므로 본인이 발급받은 값으로 채워야 동작한다. Firebase 서비스 계정 키(`firebase-adminsdk.json`)도 비밀 키라서 저장소에서 제외한다.
+> 키와 시크릿은 설정 파일에 두고 `@Value("${이름}")`로 읽는다.
+
+실제 값이 든 파일과 `firebase-adminsdk.json`은 `.gitignore`에 넣는다. `YOUR_...` 자리에는 발급받은 값을 채운다.
 
 <br>
 
@@ -53,7 +65,15 @@ ResponseEntity<String> response = new RestTemplate().exchange(url, HttpMethod.PO
 
 ### 공공데이터와 날씨
 
-> 공공데이터포털(data.go.kr)의 API는 서비스 키를 쿼리 스트링에 붙여 호출한다. 기상청 초단기실황(`OpenData01Controller`), 대구 버스 도착 정보(`OpenData02Controller`), 대구 돌발 상황(`OpenData03Controller`)을 호출했고, 응답 형식을 알 때는 클래스로, 모를 때는 `String`으로 받아 확인한다. OpenWeatherMap은 위도, 경도로 날씨를 조회하며, 화면과 서버를 분리한 비동기 구조에서는 `@ResponseBody`와 `@CrossOrigin`이 필요하다.
+> 공공데이터포털 API는 서비스 키를 쿼리 스트링에 붙여 호출한다.
+
+| 컨트롤러 | 데이터 |
+| --- | --- |
+| `OpenData01Controller` | 기상청 초단기실황 |
+| `OpenData02Controller` | 대구 버스 도착 정보 |
+| `OpenData03Controller` | 대구 돌발 상황 |
+
+OpenWeatherMap은 위도, 경도로 조회한다. 화면과 서버가 분리되면 `@ResponseBody`, `@CrossOrigin`이 필요하다.
 
 <br>
 
@@ -63,7 +83,14 @@ ResponseEntity<String> response = new RestTemplate().exchange(url, HttpMethod.PO
 
 ### OAuth2 소셜 로그인 직접 구현
 
-> 카카오, 네이버, 구글, GitHub 로그인은 모두 같은 Authorization Code 흐름이다. 1) 제공자의 인증 주소로 이동(client_id, redirect_uri) 2) 사용자가 동의하면 redirect_uri로 인가 코드(code)가 돌아옴 3) 코드와 client_secret으로 토큰 발급을 요청 4) 액세스 토큰을 `Authorization: Bearer` 헤더에 담아 사용자 정보를 요청한다. 제공자마다 주소, 파라미터 이름, 응답 구조가 다를 뿐이다. 카카오는 로그아웃 방식이 세 가지(토큰 만료, 연결 끊기, 계정 로그아웃)이고 카카오톡 메시지와 친구 API도 쓴다. 토큰을 컨트롤러 필드에 보관하는 것은 모든 사용자가 공유하게 되어 실습용이며, 실제 서비스는 세션에 보관한다. 이후 단계의 Spring Security OAuth2 Client는 이 흐름을 자동으로 처리한다.
+> 카카오, 네이버, 구글, GitHub 로그인은 Authorization Code 흐름이다.
+
+1. 인증 주소로 이동(client_id, redirect_uri)
+2. 동의하면 redirect_uri로 code 전달
+3. code와 client_secret으로 토큰 요청
+4. `Authorization: Bearer` 헤더로 사용자 정보 요청
+
+카카오 로그아웃은 토큰 만료, 연결 끊기, 계정 로그아웃 세 가지다. 실습은 토큰을 컨트롤러 필드에 두지만 실제 서비스는 세션에 둔다.
 
 <br>
 
@@ -73,7 +100,13 @@ ResponseEntity<String> response = new RestTemplate().exchange(url, HttpMethod.PO
 
 ### 결제와 본인인증
 
-> 결제는 화면의 결제창(JavaScript SDK)에서 이뤄지고, 서버는 결제가 정말 완료되었는지 결제 대행사 서버에 다시 확인한다. 클라이언트가 보낸 금액을 그대로 믿으면 조작될 수 있기 때문이다. 카카오페이는 결제 준비(ready) 요청으로 받은 결제 화면 주소로 이동시키고 성공, 취소, 실패 주소로 돌아오게 한다. 포트원은 API 키로 액세스 토큰을 발급받아 결제 내역과 인증 결과를 조회하고 취소한다. 토스페이먼츠는 결제 승인과 조회 시 시크릿 키를 Basic 인증으로 보낸다(`base64(시크릿키 + ":")`).
+> 결제는 화면의 결제창에서 하고, 서버가 결제 대행사에 완료 여부를 다시 확인한다.
+
+| 서비스 | 서버가 하는 일 |
+| --- | --- |
+| 카카오페이 | ready 요청 후 결제 화면으로 이동 |
+| 포트원 | 액세스 토큰으로 조회와 취소 |
+| 토스페이먼츠 | 시크릿 키 Basic 인증(`base64(시크릿키 + ":")`) |
 
 <br>
 
@@ -83,7 +116,9 @@ ResponseEntity<String> response = new RestTemplate().exchange(url, HttpMethod.PO
 
 ### 문자와 메일
 
-> 솔라피(CoolSMS)는 요청마다 날짜와 임의 문자열(salt)을 비밀 키로 HMAC-SHA256 서명한 값을 `Authorization` 헤더에 담는 방식으로 인증한다. 메일은 `spring-boot-starter-mail`의 `JavaMailSender`로 보낸다. 구글 SMTP를 쓰려면 `spring.mail.*`에 Gmail 주소와 앱 비밀번호(계정 비밀번호가 아니라 구글 계정에서 따로 발급)를 지정한다.
+> 문자는 솔라피(CoolSMS), 메일은 `JavaMailSender`로 보낸다.
+
+솔라피는 날짜와 salt를 HMAC-SHA256으로 서명해 `Authorization`에 담는다. 구글 SMTP는 `spring.mail.*`에 Gmail 주소와 앱 비밀번호를 넣는다.
 
 <br>
 
@@ -93,7 +128,13 @@ ResponseEntity<String> response = new RestTemplate().exchange(url, HttpMethod.PO
 
 ### 푸시 알림 FCM
 
-> FCM은 구글의 푸시 알림 서비스이다. 브라우저가 알림 권한을 허용하면 Firebase JavaScript SDK가 기기 토큰을 발급하고, 서버가 이 토큰을 저장해 둔다. 알림을 보낼 때는 서버가 Firebase Admin SDK로 토큰과 제목, 내용을 지정해 전송한다. Admin SDK는 서비스 계정 키 JSON으로 초기화하며 이 파일은 비밀 키라서 저장소에 올리지 않는다. 웹 푸시는 HTTPS(또는 localhost)에서만 동작해서, 폰 같은 외부 기기로 테스트할 때는 cloudflared 임시 터널로 HTTPS 주소를 만들었다. 터널은 로컬 서버를 인터넷에 공개하므로 테스트에서만 쓴다.
+> FCM은 구글의 푸시 알림 서비스다.
+
+1. 브라우저가 알림을 허용하면 SDK가 기기 토큰 발급
+2. 서버가 토큰 저장
+3. Admin SDK(서비스 계정 키)로 알림 전송
+
+웹 푸시는 HTTPS나 localhost에서만 동작한다. 폰 테스트는 cloudflared 임시 터널을 썼다.
 
 <br>
 
@@ -103,7 +144,14 @@ ResponseEntity<String> response = new RestTemplate().exchange(url, HttpMethod.PO
 
 ### 지도와 주소
 
-> 카카오 지도는 화면에서 JavaScript SDK(앱 키 필요)로 그리고, 서버는 화면만 열어 준다. 주소 검색은 카카오 로컬 API(`Authorization: KakaoAK REST키` 헤더)와 도로명주소 API(`confmKey` 쿼리 파라미터)를 호출했다. 카카오톡 채널 추가 버튼은 카카오 SDK가 만든다. `GeocoderMap` 폴더는 지도에 좌표를 표시하는 정적 웹 예제이며 지도 라이브러리(Leaflet) 파일이 함께 들어 있다.
+> 카카오 지도는 JavaScript SDK로 그리고, 주소 검색은 서버에서 API를 호출한다.
+
+| API | 인증 |
+| --- | --- |
+| 카카오 로컬 | `Authorization: KakaoAK REST키` |
+| 도로명주소 | `confmKey` 파라미터 |
+
+`GeocoderMap`은 Leaflet으로 좌표를 표시하는 정적 예제다.
 
 <br>
 
