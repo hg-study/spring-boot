@@ -10,13 +10,17 @@
 
 ### API 문서화
 
-> REST API를 만들면 프론트엔드 개발자가 주소, 요청 값, 응답 형식을 알아야 한다. springdoc-openapi는 컨트롤러를 분석해 OpenAPI 문서(JSON)를 자동으로 만들고, Swagger UI는 그 문서를 웹 화면으로 보여 주며 화면에서 바로 API를 호출해 볼 수 있게 한다(Try it out).
+> Swagger UI는 API 문서를 보여 주고 화면에서 호출해 보는(Try it out) 도구다.
+
+문서(OpenAPI JSON)는 springdoc-openapi가 컨트롤러를 분석해 만든다.
 
 ---
 
 ### 설정
 
-> `springdoc-openapi-starter-webmvc-ui`를 추가하면 `/swagger-ui.html`과 `/v3/api-docs`가 열린다. `OpenAPI` Bean으로 문서의 제목, 설명, 버전, 연락처, 라이선스를 지정하고, `application.properties`의 `springdoc.*`로 경로와 정렬을 바꾼다.
+> `springdoc-openapi-starter-webmvc-ui`를 추가하면 `/swagger-ui.html`, `/v3/api-docs`가 열린다.
+
+`OpenAPI` Bean으로 제목과 설명을, `springdoc.*`로 경로와 정렬을 정한다.
 
 <br>
 
@@ -36,7 +40,7 @@
 
 <br>
 
-> `@NotBlank` 같은 검증 어노테이션은 문서에 제약 조건으로도 나타난다.
+> `@NotBlank` 같은 검증 어노테이션은 문서에 제약 조건으로 나온다.
 
 <br>
 
