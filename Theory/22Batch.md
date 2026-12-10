@@ -11,7 +11,9 @@
 
 ### 배치란
 
-> 배치(Batch)는 대량의 데이터를 사용자 요청 없이 일정 단위로 한꺼번에 처리하는 작업이다. 정산, 통계 집계, 데이터 이관처럼 오래 걸리는 작업에 쓴다. Spring Batch는 작업의 실행 기록 관리, 실패 후 재시작, 단계 나누기를 제공한다. `spring-boot-starter-batch`를 추가하고 `spring.batch.jdbc.initialize-schema=always`로 실행 기록 테이블을 시작할 때 만든다.
+> 배치(Batch)는 대량의 데이터를 일정 단위로 한꺼번에 처리하는 작업이다.
+
+Spring Batch는 실행 기록, 재시작, 단계 나누기를 제공한다. `spring.batch.jdbc.initialize-schema=always`로 기록 테이블을 만든다.
 
 <br>
 
@@ -34,7 +36,9 @@
 
 ### Job과 Step
 
-> `JobBuilder`로 Job을 만들고 `start(step1).next(step2)`로 단계 순서를 정한다. 각 단계는 `StepBuilder`의 `tasklet`으로 코드를 지정하며 `RepeatStatus.FINISHED`를 반환하면 그 단계가 끝난다. 처리할 데이터가 많으면 Tasklet 대신 일정 개수(chunk)씩 읽고 가공하고 쓰는 chunk 방식을 쓴다.
+> `JobBuilder`의 `start(step1).next(step2)`로 단계를 정한다.
+
+단계는 `tasklet`으로 작성해 `FINISHED`를 반환한다. 데이터가 많으면 chunk 방식을 쓴다.
 
 <br>
 
@@ -50,7 +54,7 @@ new JobBuilder("basicJob", jobRepository).start(step1).next(step2).build();
 
 ### Job 실행
 
-> 같은 `JobParameters`로는 성공한 Job을 다시 실행할 수 없으므로, 현재 시각을 파라미터로 넣어 매번 새 실행으로 만든다. 스케줄러(`@Scheduled`)와 `JobLauncher.run`을 합치면 정해진 주기에 배치를 실행할 수 있다.
+> 같은 `JobParameters`로는 다시 실행할 수 없어 현재 시각을 넣는다. `@Scheduled`와 `JobLauncher.run`으로 주기 실행한다.
 
 <br>
 
